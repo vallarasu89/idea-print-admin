@@ -1,18 +1,31 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
   server: {
     port: 5174,
     proxy: {
-      '/api': {
-        target: 'http://localhost:4001',
+      "/api": {
+        target: "http://localhost:5000",
         changeOrigin: true,
       },
-      '/uploads': {
-        target: 'http://localhost:4001',
-        changeOrigin: true,
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom", "react-router-dom"],
+          state: ["@reduxjs/toolkit", "react-redux", "axios"],
+        },
       },
     },
   },
